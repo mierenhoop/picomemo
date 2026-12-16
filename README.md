@@ -3,6 +3,8 @@
 This repository contains a compact and portable implementation of the
 cryptography required for XMPP's OMEMO (E2EE).
 
+[mnhp.nl/git/picomemo/](https://mnhp.nl/git/picomemo/) - [github.com/mierenhoop/picomemo](https://github.com/mierenhoop/picomemo)
+
 ### Features
 
 - Portable: besides x86 also runs on WASM, ARM and embedded systems like
