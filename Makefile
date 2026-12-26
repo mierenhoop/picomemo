@@ -16,7 +16,7 @@
 #
 ###
 
-V:=1.3.1
+V:=1.3.2
 SO_VERSION:=1
 
 PREFIX?=/usr/local

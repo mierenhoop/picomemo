@@ -889,6 +889,10 @@ static int DecryptKeyImpl(struct omemoSession *session,
   } else if (r < 0) {
     return r;
   } else {
+    // First received message must start new chain
+    if ((session->init == SESSION_INIT || session->init == SESSION_UNINIT)
+        && (!shouldstep || headerpn > 0))
+      return OMEMO_ECORRUPT;
     if (!shouldstep && headern < session->state.nr)
       return OMEMO_EKEYGONE;
     uint64_t nskips =

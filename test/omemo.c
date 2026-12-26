@@ -417,6 +417,50 @@ static void TestSession() {
   mkskippedi = 0;
 }
 
+static void TestFirstReceive() {
+  struct {
+    uint8_t payload[OMEMO_KEYSIZE];
+    struct omemoKeyMessage msg;
+  } messages[3];
+
+  struct omemoStore storea, storeb;
+  assert(!omemoSetupStore(&storea));
+  assert(!omemoSetupStore(&storeb));
+
+  struct omemoSession sessiona, sessionm;
+  memset(&sessiona, 0, sizeof(sessiona));
+  memset(&sessionm, 0, sizeof(sessionm));
+  Init(&sessiona, &storea, &storeb);
+
+  sessionm.init = SESSION_READY;
+  memcpy(sessionm.identity, sessiona.remoteidentity, 32);
+  memcpy(sessionm.remoteidentity, storea.identity.pub, 32);
+  memcpy(sessionm.state.dhs.pub, storeb.cursignedprekey.kp.pub, 32);
+  Send(m, 0);
+  uint8_t dec[OMEMO_KEYSIZE];
+  size_t decn[1] = {sizeof(dec)};
+  assert(omemoDecryptKey(&sessiona, &storea, dec, decn, false, messages[0].msg.p, messages[0].msg.n) == OMEMO_ECORRUPT);
+  assert(sessiona.init == SESSION_INIT);
+
+  assert(!GenerateKeyPair(&sessionm.state.dhs));
+  sessionm.state.ns = 0;
+  sessionm.state.pn = 1;
+  Send(m, 1);
+  mkskippedi = 0;
+  expectnskip = 1;
+  assert(omemoDecryptKey(&sessiona, &storea, dec, decn, false, messages[1].msg.p, messages[1].msg.n) == OMEMO_ECORRUPT);
+  assert(mkskippedi == 0);
+
+  struct omemoSession sessionb;
+  memset(&sessionb, 0, sizeof(sessionb));
+  Send(a, 2);
+  Recv(b, 2, true);
+  Send(b, 0);
+  Recv(a, 0, false);
+
+  expectnskip = 0;
+}
+
 // Test session built by Gajim
 static void TestReceive() {
 #ifndef OMEMO2
@@ -693,6 +737,7 @@ int main() {
   RunTest(TestSerialization);
   RunTest(TestSerializationLongPreKeyId);
   RunTest(TestSessionIntegration);
+  RunTest(TestFirstReceive);
   RunTest(TestReceive);
   RunTest(TestSession);
   puts("All tests succeeded");
